@@ -1,0 +1,109 @@
+<view class="page" bindtap="closeAllDropdowns">
+  <view class="hero">
+    <view class="hero-badge">年度合约报价</view>
+    <view class="hero-heading">
+      <view class="hero-title">报价查询</view>
+      <button class="hero-entry-btn" bindtap="goToTablePage">详细表格</button>
+    </view>
+    <view class="hero-desc">按物品名称、规格组合筛选，快速查看完整报价信息。</view>
+  </view>
+
+  <view class="filter-card" catchtap="noop">
+    <view class="filter-grid">
+      <view class="filter-item">
+        <view class="filter-label">物品名称</view>
+        <view class="input-shell">
+          <input
+            class="filter-input"
+            placeholder="输入或选择物品名称"
+            value="{{nameKeyword}}"
+            bindfocus="openNameDropdown"
+            bindinput="handleNameInput"
+            confirm-type="done"
+          />
+          <view wx:if="{{nameKeyword}}" class="clear-chip" catchtap="clearNameFilter">清空</view>
+          <view wx:else class="input-icon">⌄</view>
+        </view>
+        <scroll-view wx:if="{{showNameDropdown}}" class="option-panel" scroll-y>
+          <view
+            wx:for="{{filteredNameOptions}}"
+            wx:key="*this"
+            class="option-item {{item === nameKeyword ? 'option-item-active' : ''}}"
+            bindtap="selectNameOption"
+            data-value="{{item}}"
+          >
+            {{item}}
+          </view>
+          <view wx:if="{{!filteredNameOptions.length}}" class="option-empty">没有匹配的物品名称</view>
+        </scroll-view>
+      </view>
+
+      <view class="filter-item">
+        <view class="filter-label">物品规格</view>
+        <view class="input-shell" bindtap="toggleSpecDropdown">
+          <view class="filter-trigger {{specKeyword ? '' : 'filter-trigger-placeholder'}}">
+            {{specKeyword || '请选择物品规格'}}
+          </view>
+          <view wx:if="{{specKeyword}}" class="clear-chip" catchtap="clearSpecFilter">清空</view>
+          <view wx:else class="input-icon">⌄</view>
+        </view>
+        <scroll-view wx:if="{{showSpecDropdown}}" class="option-panel" scroll-y>
+          <view
+            wx:for="{{filteredSpecOptions}}"
+            wx:key="*this"
+            class="option-item {{item === specKeyword ? 'option-item-active' : ''}}"
+            bindtap="selectSpecOption"
+            data-value="{{item}}"
+          >
+            {{item}}
+          </view>
+          <view wx:if="{{!filteredSpecOptions.length}}" class="option-empty">没有匹配的物品规格</view>
+        </scroll-view>
+      </view>
+    </view>
+
+    <view class="toolbar">
+      <view class="toolbar-actions">
+        <button class="ghost-btn" bindtap="clearFilters">重置筛选</button>
+      </view>
+      <view class="stats-pill">
+        共 <text class="stats-value">{{resultCount}}</text> / {{totalCount}} 条
+      </view>
+    </view>
+  </view>
+
+  <view class="result-section">
+    <view class="table-title">报价结果</view>
+    <view wx:if="{{filteredRecords.length}}" class="card-list">
+      <view class="quote-card" wx:for="{{filteredRecords}}" wx:key="code">
+        <view class="card-top">
+          <view class="card-name">{{item.name}}</view>
+          <view class="card-price">¥ {{item.price}}</view>
+        </view>
+        <view class="card-spec">{{item.spec}}</view>
+        <view class="meta-grid">
+          <view class="meta-item">
+            <view class="meta-label">行号</view>
+            <view class="meta-value">{{item.rowNo}}</view>
+          </view>
+          <view class="meta-item">
+            <view class="meta-label">编码</view>
+            <view class="meta-value">{{item.code}}</view>
+          </view>
+          <view class="meta-item">
+            <view class="meta-label">单位</view>
+            <view class="meta-value">{{item.unit}}</view>
+          </view>
+          <view class="meta-item">
+            <view class="meta-label">备注</view>
+            <view class="meta-value">{{item.remark}}</view>
+          </view>
+        </view>
+      </view>
+    </view>
+    <view wx:if="{{!filteredRecords.length}}" class="empty-state">
+      <view class="empty-title">没有找到匹配数据</view>
+      <view class="empty-desc">调整物品名称或规格选择后再试。</view>
+    </view>
+  </view>
+</view>
